@@ -14,12 +14,13 @@
   --r:10px;
 }
 html,body{margin:0;padding:0}
-body{background:var(--bg);color:var(--ink);font:14px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Source Han Sans SC",sans-serif;-webkit-font-smoothing:antialiased}
+body{min-height:100vh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:14px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Source Han Sans SC",sans-serif;-webkit-font-smoothing:antialiased}
 a{color:inherit;text-decoration:none}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
 img{display:block}
 input{font:inherit}
 .wrap{max-width:1320px;margin:0 auto;padding:0 24px}
+#app{flex:1}
 
 /* ---------- header ---------- */
 .hd{position:sticky;top:0;z-index:60;background:rgba(255,255,255,.88);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
@@ -226,8 +227,41 @@ input{font:inherit}
 .sp-stat{display:flex;gap:22px;font-size:12.5px;color:var(--sub);margin:18px 0 4px}
 .sp-stat b{color:var(--ink);font-weight:600}
 
+/* auth */
+.login{height:36px;padding:0 16px;border-radius:9px;border:1px solid var(--line);background:#fff;font-size:14px;color:var(--ink);font-weight:500}
+.login:hover{border-color:#d7d9de}
+.uava{display:grid;place-items:center;color:#fff;font-weight:700;font-size:15px;letter-spacing:0}
+.mask{position:fixed;inset:0;background:rgba(15,15,17,.46);display:flex;align-items:center;justify-content:center;z-index:200;opacity:0;pointer-events:none;transition:opacity .18s;padding:20px}
+.mask.on{opacity:1;pointer-events:auto}
+.auth{width:392px;max-width:100%;background:#fff;border-radius:14px;padding:26px 26px 22px;position:relative;box-shadow:0 24px 70px rgba(0,0,0,.24)}
+.auth .x{position:absolute;right:12px;top:8px;width:30px;height:30px;border-radius:6px;font-size:20px;color:var(--mute);display:grid;place-items:center}
+.auth .x:hover{background:#f3f4f6;color:var(--ink)}
+.auth h2{margin:0 0 4px;font-size:21px;font-weight:700}
+.auth .hint{margin:0 0 16px;font-size:12px;color:var(--mute);line-height:1.6}
+.atabs{display:flex;gap:22px;border-bottom:1px solid var(--line);margin-bottom:16px}
+.atabs button{height:38px;font-size:14px;color:var(--sub);position:relative}
+.atabs button.on{color:var(--ink);font-weight:600}
+.atabs button.on:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--brand)}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:12.5px;color:var(--sub);margin-bottom:6px}
+.field input{width:100%;height:42px;border:1px solid var(--line);border-radius:8px;padding:0 12px;outline:none;background:#fafbfc;color:var(--ink)}
+.field input:focus{background:#fff;border-color:#e2b3a9;box-shadow:0 0 0 3px rgba(210,74,53,.07)}
+.aerr{color:#c0392b;font-size:12px;min-height:17px;line-height:1.5;margin:2px 0 8px}
+.abtn{width:100%;height:42px;border-radius:9px;background:var(--brand);color:#fff;font-size:15px;font-weight:600}
+.abtn:hover{background:var(--brand-d)}
+.abtn:disabled{opacity:.6;cursor:default}
+.anote{margin:14px 0 0;font-size:11.5px;color:var(--mute);line-height:1.7}
+.me-head{display:flex;align-items:center;gap:16px;margin:28px 0 8px}
+.me-head .uava{width:66px;height:66px;border-radius:50%;font-size:22px;flex:none}
+.me-head h1{margin:0;font-size:22px}
+.me-head p{margin:4px 0 0;font-size:12px;color:var(--mute)}
+.me-head .lo{margin-left:auto}
+.me-stats{display:flex;gap:22px;font-size:12.5px;color:var(--sub);margin:14px 0 2px}
+.me-stats b{color:var(--ink);font-weight:600}
+
 /* misc */
 .empty{padding:60px 0 80px;text-align:center;color:var(--mute);font-size:13px}
+#grid .empty,#mg .empty{grid-column:1/-1;padding:40px 0}
 .toast{position:fixed;left:50%;bottom:34px;transform:translate(-50%,14px);background:rgba(24,25,28,.9);color:#fff;font-size:13px;padding:9px 16px;border-radius:8px;opacity:0;pointer-events:none;transition:.25s;z-index:90}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .ft{margin-top:40px;background:#fff;border-top:1px solid var(--line);padding:26px 0 34px;font-size:12.5px;color:var(--mute)}
@@ -301,13 +335,7 @@ input{font:inherit}
         <svg viewBox="0 0 24 24" width="18" height="18"><circle cx="10.5" cy="10.5" r="6.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M15.4 15.4L21 21" stroke="currentColor" stroke-width="1.8" fill="none"/></svg>
       </button>
     </form>
-    <div class="right">
-      <a class="post" href="https://github.com/ACMagnus/c-site/issues/new" target="_blank" rel="noopener">
-        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#fff" stroke-width="1.8"><path d="M4 20l1-4L16 5l3 3L8 19l-4 1z"/><path d="M14 7l3 3"/></svg>
-        <span>投稿</span>
-      </a>
-      <a class="ava" href="#/space" title="竹下一刀魂"><img src="assets/avatar.svg" alt="竹下一刀魂"></a>
-    </div>
+    <div class="right" id="hdr"></div>
   </div>
 </header>
 
@@ -325,6 +353,7 @@ input{font:inherit}
   </div>
 </footer>
 
+<div class="mask" id="mask"><div class="auth" id="authCard"></div></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -430,6 +459,147 @@ const store = {
 function toast(t){ const el=$('#toast'); el.textContent=t; el.classList.add('on'); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('on'),1800) }
 const PLAY_SVG='<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
 
+/* ================= 账号 ================= */
+const AUTH = {
+  users(){ return store.get('users', {}) },
+  me(){ return store.get('session', null) },
+  async derive(pw, salt){
+    const enc = new TextEncoder();
+    const s = Uint8Array.from(atob(salt), c=>c.charCodeAt(0));
+    const k = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveBits']);
+    const b = await crypto.subtle.deriveBits({name:'PBKDF2', salt:s, iterations:120000, hash:'SHA-256'}, k, 256);
+    return btoa(String.fromCharCode(...new Uint8Array(b)));
+  },
+  async register(name, pw){
+    const us = this.users();
+    if(us[name]) throw new Error('这个用户名已经注册了');
+    const salt = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(16))));
+    const hash = await this.derive(pw, salt);
+    us[name] = { salt, hash, at: Date.now() };
+    store.set('users', us);
+    store.set('session', { name, at: Date.now() });
+  },
+  async login(name, pw){
+    const u = this.users()[name];
+    if(!u) throw new Error('没有这个账号');
+    if(await this.derive(pw, u.salt) !== u.hash) throw new Error('密码不对');
+    store.set('session', { name, at: Date.now() });
+  },
+  logout(){ try{ localStorage.removeItem('csite:session') }catch(e){} }
+};
+function meName(){ const m = AUTH.me(); return m && m.name }
+function uget(k, d){ const n = meName(); return n ? store.get('u:'+n+':'+k, d) : d }
+function uset(k, v){ const n = meName(); if(n) store.set('u:'+n+':'+k, v) }
+function ucolor(n){ let h=0; for(const c of n) h=(h*33+c.charCodeAt(0))%360; return `hsl(${h},44%,44%)` }
+function needLogin(msg){
+  if(meName()) return false;
+  openAuth('login');
+  toast(msg || '先登录');
+  return true;
+}
+
+function paintHeader(){
+  const me = AUTH.me();
+  $('#hdr').innerHTML = `
+    <a class="post" href="https://github.com/ACMagnus/c-site/issues/new" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#fff" stroke-width="1.8"><path d="M4 20l1-4L16 5l3 3L8 19l-4 1z"/><path d="M14 7l3 3"/></svg>
+      <span>投稿</span>
+    </a>
+    ${me
+      ? `<a class="ava uava" href="#/me" title="${esc(me.name)}" style="background:${ucolor(me.name)}">${esc(me.name.slice(0,1))}</a>`
+      : `<button class="login" onclick="openAuth('login')">登录</button>`}`;
+}
+
+/* ---- 弹窗 ---- */
+let authTab = 'login';
+function openAuth(tab){
+  authTab = tab || 'login';
+  paintAuth();
+  $('#mask').classList.add('on');
+  setTimeout(()=>{ const i=$('#authCard input'); if(i) i.focus() }, 60);
+}
+function closeAuth(){ $('#mask').classList.remove('on') }
+function paintAuth(){
+  const t = authTab;
+  $('#authCard').innerHTML = `
+    <button class="x" id="ax" aria-label="关闭">×</button>
+    <h2>${t==='login'?'登录':'注册'}</h2>
+    <p class="hint">${t==='login'?'登录后才能收藏、投币、关注和发弹幕。':'用户名加密码，不用邮箱。账号只存在这台设备的浏览器里。'}</p>
+    <div class="atabs">
+      <button data-t="login" class="${t==='login'?'on':''}">登录</button>
+      <button data-t="reg" class="${t==='reg'?'on':''}">注册</button>
+    </div>
+    <div class="field"><label>用户名</label><input id="an" maxlength="16" placeholder="2–16 位，中文、字母、数字、下划线" autocomplete="username"></div>
+    <div class="field"><label>密码</label><input id="ap" type="password" maxlength="32" placeholder="至少 6 位" autocomplete="${t==='login'?'current-password':'new-password'}"></div>
+    ${t==='reg'?'<div class="field"><label>确认密码</label><input id="ap2" type="password" maxlength="32" placeholder="再输一次" autocomplete="new-password"></div>':''}
+    <div class="aerr" id="aerr"></div>
+    <button class="abtn" id="ago">${t==='login'?'登录':'注册并登录'}</button>
+    <p class="anote">${t==='login'?'还没有账号？点上面的「注册」。':'密码加盐后存本地，不保存明文。换设备或清缓存需要重新注册。'}</p>`;
+  $('#ax').onclick = closeAuth;
+  $$('#authCard .atabs button').forEach(b=>b.onclick=()=>{ authTab=b.dataset.t; paintAuth() });
+  $('#ago').onclick = doAuth;
+  $('#authCard').onkeydown = e=>{ if(e.key==='Enter'){ e.preventDefault(); doAuth() } };
+}
+async function doAuth(){
+  const t = authTab;
+  const name = $('#an').value.trim();
+  const pw = $('#ap').value;
+  const pw2 = $('#ap2') ? $('#ap2').value : null;
+  const err = $('#aerr');
+  err.textContent = '';
+  if(!/^[\u4e00-\u9fa5A-Za-z0-9_]{2,16}$/.test(name)){ err.textContent='用户名 2–16 位，只能用中文、字母、数字、下划线'; return }
+  if(pw.length < 6){ err.textContent='密码至少 6 位'; return }
+  if(t==='reg' && pw !== pw2){ err.textContent='两次输入的密码不一样'; return }
+  const btn = $('#ago'); btn.disabled = true;
+  try{
+    if(t==='reg'){ await AUTH.register(name, pw); } else { await AUTH.login(name, pw); }
+    closeAuth(); paintHeader();
+    toast(t==='reg' ? '注册好了，欢迎 '+name : '欢迎回来，'+name);
+    go();
+  }catch(e){
+    err.textContent = e.message || '出错了，再试一次';
+  }finally{
+    btn.disabled = false;
+  }
+}
+
+/* ---- 我的 ---- */
+function renderMe(){
+  const n = meName();
+  if(!n){ openAuth('login'); location.hash = '#/'; return }
+  navOn('');
+  document.title = '我的 · C站';
+  const u = AUTH.users()[n] || {};
+  const favs = VIDEOS.filter(v=>uget('fav:'+v.id,false));
+  const likes = VIDEOS.filter(v=>uget('like:'+v.id,false));
+  const his = VIDEOS.map(v=>({v, t:uget('his:'+v.id,0)})).filter(x=>x.t).sort((a,b)=>b.t-a.t).map(x=>x.v);
+  const coins = VIDEOS.filter(v=>uget('coin:'+v.id,false)).length;
+  $('#app').innerHTML = `
+  <div class="wrap">
+    <div class="me-head">
+      <span class="uava" style="background:${ucolor(n)}">${esc(n.slice(0,1))}</span>
+      <div><h1>${esc(n)}</h1><p>注册于 ${new Date(u.at||Date.now()).toLocaleDateString('zh-CN')} · 账号存在本机浏览器</p></div>
+      <button class="login lo" id="out">退出登录</button>
+    </div>
+    <div class="me-stats"><span>收藏 <b>${favs.length}</b></span><span>点赞 <b>${likes.length}</b></span><span>投币 <b>${coins}</b></span><span>历史 <b>${his.length}</b></span></div>
+    <div class="chips" id="mt">
+      <button class="chip on" data-t="fav">收藏 <b>${favs.length}</b></button>
+      <button class="chip" data-t="like">点赞 <b>${likes.length}</b></button>
+      <button class="chip" data-t="his">历史 <b>${his.length}</b></button>
+    </div>
+    <div class="grid" id="mg"></div>
+  </div>`;
+  const sets = { fav:favs, like:likes, his:his };
+  const paint = t=>{
+    const list = sets[t];
+    const hint = { fav:'还没有收藏。去视频页点个收藏。', like:'还没有点赞过。', his:'还没有看过视频。' }[t];
+    $('#mg').innerHTML = list.length ? list.map(cardHTML).join('') : `<div class="empty">${hint}</div>`;
+  };
+  paint('fav');
+  $$('#mt .chip').forEach(b=>b.onclick=()=>{ $$('#mt .chip').forEach(x=>x.classList.remove('on')); b.classList.add('on'); paint(b.dataset.t) });
+  $('#out').onclick = ()=>{ AUTH.logout(); paintHeader(); location.hash = '#/'; toast('已退出') };
+}
+
 /* ================= 路由 ================= */
 let currentVid = null;
 function go(){ 
@@ -441,6 +611,7 @@ function go(){
   if(parts[0]==='rank') return renderRank();
   if(parts[0]==='space') return renderSpace();
   if(parts[0]==='search') return renderSearch(h.slice(8));
+  if(parts[0]==='me') return renderMe();
   return renderHome();
 }
 window.addEventListener('hashchange', go);
@@ -542,9 +713,10 @@ function renderVideo(id){
   const recs = VIDEOS.filter(x=>x.id!==v.id).slice(0,5);
   const dm = store.get('dm:'+v.id, []);
   const allDm = v.seeds.map(([t,text],i)=>({t,t2:text,color:'#fff',seed:true})).concat(dm);
-  const likeN = v.views + (store.get('like:'+v.id,false)?1:0);
-  const liked = store.get('like:'+v.id,false), coined = store.get('coin:'+v.id,false), faved = store.get('fav:'+v.id,false);
+  const liked = uget('like:'+v.id,false), coined = uget('coin:'+v.id,false), faved = uget('fav:'+v.id,false);
+  const likeN = v.views + (liked?1:0);
   const dmTotal = v.dmCount + dm.length;
+  if(meName()) uset('his:'+v.id, Date.now());
 
   $('#app').innerHTML = `
   <div class="wrap vp">
@@ -607,7 +779,7 @@ function renderVideo(id){
       <div class="upbar">
         <span class="u"><img src="${UP.avatar}" onerror="this.src='assets/cover-logo.jpg'"></span>
         <div><div class="n">${UP.name}</div><div class="d">${UP.sign}</div></div>
-        <button class="follow" id="follow">+ 关注</button>
+        <button class="follow ${uget('followup',false)?'on':''}" id="follow">${uget('followup',false)?'已关注':'+ 关注'}</button>
       </div>
 
       <div class="desc">
@@ -627,7 +799,13 @@ function renderVideo(id){
 
   initPlayer(v, allDm);
   initActions(v, likeN);
-  $('#follow').onclick = e=>{ const b=e.currentTarget; b.classList.toggle('on'); b.textContent=b.classList.contains('on')?'已关注':'+ 关注'; toast(b.classList.contains('on')?'关注了':'取消关注') };
+  $('#follow').onclick = e=>{
+    if(needLogin('登录后才能关注')) return;
+    const b=e.currentTarget;
+    const on=!uget('followup',false); uset('followup',on);
+    b.classList.toggle('on',on); b.textContent=on?'已关注':'+ 关注';
+    toast(on?'关注了':'取消关注');
+  };
 }
 
 /* ---------- 播放器 ---------- */
@@ -764,6 +942,7 @@ function initPlayer(v, dms){
   const input=$('#dmtxt'), sendBtn=$('#dmsend');
   const send=()=>{
     const txt=input.value.trim(); if(!txt) return;
+    if(needLogin('登录后才能发弹幕')) return;
     if(!dmOn){ dmOn=true; sw.classList.add('on'); layer.classList.remove('off') }
     const item={t:video.currentTime+0.05, t2:txt, color:curColor, mine:1};
     dms.push(item);
@@ -779,9 +958,21 @@ function initPlayer(v, dms){
 /* ---------- 点赞投币收藏 ---------- */
 function initActions(v, base){
   const like=$('#like'), coin=$('#coin'), fav=$('#fav');
-  like.onclick=()=>{ const on=!store.get('like:'+v.id,false); store.set('like:'+v.id,on); like.classList.toggle('on',on); $('#liken').textContent=fmt(base+(on?1:0)) };
-  coin.onclick=()=>{ const on=!store.get('coin:'+v.id,false); store.set('coin:'+v.id,on); coin.classList.toggle('on',on); $('#coinn').textContent=on?'已投币':'投币'; if(on) toast('投了 1 个币') };
-  fav.onclick=()=>{ const on=!store.get('fav:'+v.id,false); store.set('fav:'+v.id,on); fav.classList.toggle('on',on); $('#favn').textContent=on?'已收藏':'收藏'; toast(on?'收藏了':'取消收藏') };
+  like.onclick=()=>{
+    if(needLogin('登录后才能点赞')) return;
+    const on=!uget('like:'+v.id,false); uset('like:'+v.id,on);
+    like.classList.toggle('on',on); $('#liken').textContent=fmt(base+(on?1:0));
+  };
+  coin.onclick=()=>{
+    if(needLogin('登录后才能投币')) return;
+    const on=!uget('coin:'+v.id,false); uset('coin:'+v.id,on);
+    coin.classList.toggle('on',on); $('#coinn').textContent=on?'已投币':'投币'; if(on) toast('投了 1 个币');
+  };
+  fav.onclick=()=>{
+    if(needLogin('登录后才能收藏')) return;
+    const on=!uget('fav:'+v.id,false); uset('fav:'+v.id,on);
+    fav.classList.toggle('on',on); $('#favn').textContent=on?'已收藏':'收藏'; toast(on?'收藏了':'取消收藏');
+  };
   $('#share').onclick=async()=>{
     const u=location.href;
     try{ await navigator.clipboard.writeText(u); toast('链接已复制') }catch(e){ toast('复制失败，手动复制地址栏') }
@@ -843,7 +1034,13 @@ function renderSpace(){
     <div class="grid">${VIDEOS.map(cardHTML).join('')}</div>
   </div>`;
   const sf=$('#spFollow');
-  sf.onclick=()=>{ sf.classList.toggle('on'); sf.textContent=sf.classList.contains('on')?'已关注':'+ 关注' };
+  sf.classList.toggle('on', uget('followup',false));
+  sf.textContent = uget('followup',false) ? '已关注' : '+ 关注';
+  sf.onclick=()=>{
+    if(needLogin('登录后才能关注')) return;
+    const on=!uget('followup',false); uset('followup',on);
+    sf.classList.toggle('on',on); sf.textContent=on?'已关注':'+ 关注';
+  };
 }
 
 /* ================= 启动 ================= */
@@ -854,6 +1051,9 @@ $('#sf').onsubmit=()=>{
 };
 $('#q').onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); $('#sf').requestSubmit ? $('#sf').requestSubmit() : $('#sf').onsubmit() } };
 $('#yr').textContent=new Date().getFullYear();
+$('#mask').onclick=e=>{ if(e.target.id==='mask') closeAuth() };
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeAuth() });
+paintHeader();
 go();
 </script>
 </body>
