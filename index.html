@@ -440,7 +440,7 @@ function go(){
   if(parts[0]==='v' && parts[1]) return renderVideo(parts[1]);
   if(parts[0]==='rank') return renderRank();
   if(parts[0]==='space') return renderSpace();
-  if(parts[0]==='search') return renderSearch(h.slice(7));
+  if(parts[0]==='search') return renderSearch(h.slice(8));
   return renderHome();
 }
 window.addEventListener('hashchange', go);
