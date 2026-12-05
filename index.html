@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>C站 · 竹下一刀魂</title>
 <meta name="description" content="C站，竹下一刀魂的作品站：方界·余烬、StartPro Launcher、霓虹港 3D、春秋阁片头。">
+<meta name="theme-color" content="#d24a35">
+<meta property="og:site_name" content="C站">
+<meta property="og:title" content="C站 · 竹下一刀魂">
+<meta property="og:description" content="方界·余烬、StartPro Launcher、霓虹港 3D、春秋阁片头。看片、发弹幕、收藏。">
+<meta property="og:image" content="https://aka.doubaocdn.com/s/LTuCxTV51P">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://aka.doubaocdn.com" crossorigin>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23d24a35'/%3E%3Ctext x='32' y='45' font-size='38' font-family='Arial' font-weight='bold' fill='%23fff' text-anchor='middle'%3EC%3C/text%3E%3C/svg%3E">
 <style>
 *{box-sizing:border-box}
@@ -85,6 +92,8 @@ input{font:inherit}
 .dur{position:absolute;right:6px;bottom:6px;height:19px;line-height:19px;padding:0 5px;border-radius:4px;background:rgba(0,0,0,.72);color:#fff;font-size:11px;letter-spacing:.3px}
 .pv{position:absolute;left:7px;bottom:6px;height:18px;display:flex;align-items:center;gap:3px;color:#fff;font-size:11px;text-shadow:0 1px 3px rgba(0,0,0,.7)}
 .pv svg{width:11px;height:11px}
+.pbar{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(0,0,0,.32)}
+.pbar i{display:block;height:100%;background:var(--brand)}
 .card h3{margin:10px 2px 6px;font-size:14.5px;line-height:1.45;font-weight:500;height:42px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .card:hover h3{color:var(--brand)}
 .cmeta{display:flex;align-items:center;gap:6px;padding:0 2px 2px;font-size:11.5px;color:var(--mute)}
@@ -628,7 +637,7 @@ function renderHome(){
     <section class="banner" id="bn">
       ${BANNERS.map((b,i)=>`
       <div class="bn-slide ${i===0?'on':''}" data-i="${i}">
-        <img class="pic" src="${b.cover}" alt="">
+        <img class="pic" src="${b.cover}" alt="" ${i===0?'fetchpriority="high"':''}>
         <div class="veil"></div>
         <div class="bn-txt">
           <span class="bn-tag">${b.tag}</span>
@@ -682,6 +691,7 @@ function cardHTML(v){
       <img src="${v.cover}" loading="lazy" onerror="this.onerror=null;this.src='assets/cover-${v.id}.jpg'">
       <span class="pv"><svg viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg>${fmt(v.views)}</span>
       <span class="dur">${v.dur}</span>
+      ${(()=>{const p=store.get('prog:'+v.id,0); return p>2 && p < v.sec-2 ? `<span class="pbar"><i style="width:${Math.min(100,p/v.sec*100)}%"></i></span>` : ''})()}
     </div>
     <h3>${v.title}</h3>
     <div class="cmeta">
@@ -744,7 +754,7 @@ function renderVideo(id){
       <div class="dmbar">
         <button class="dmsw on" id="dmsw"><span class="dot"></span>弹幕</button>
         <div class="dmin">
-          <input id="dmtxt" maxlength="40" placeholder="发个弹幕，按回车">
+          <input id="dmtxt" maxlength="40" placeholder="${meName()?'发个弹幕，按回车':'登录后可发弹幕'}">
           <button class="send" id="dmsend">发送</button>
         </div>
         <div class="colors" id="colors">
@@ -814,17 +824,19 @@ function initPlayer(v, dms){
   const bar=$('#bar'), pg=$('#pg'), buf=$('#buf'), th=$('#th'), tm=$('#tm'), pp=$('#pp');
   currentVid=video;
   video.volume = 0.8;
+  video.onerror=()=>toast('视频加载失败，检查一下网络');
 
   const playSvg='<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
   const pauseSvg='<svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>';
 
   const sync=()=>{
     pp.innerHTML = video.paused?playSvg:pauseSvg;
-    center.classList.toggle('hide', !video.paused || video.currentTime>0.1);
+    center.classList.toggle('hide', !video.paused);
   };
   const toggle=()=>{ if(video.paused) video.play().catch(()=>{}); else video.pause(); };
   pp.onclick=toggle; center.onclick=toggle;
-  video.onclick=toggle;
+  let ct=null;
+  video.onclick=()=>{ clearTimeout(ct); ct=setTimeout(toggle,200) };
   video.onplay=sync; video.onpause=sync;
 
   const fmtT=s=>{ s=Math.max(0,s||0); return String(Math.floor(s/60)).padStart(2,'0')+':'+String(Math.floor(s%60)).padStart(2,'0') };
@@ -836,6 +848,24 @@ function initPlayer(v, dms){
     try{ if(video.buffered.length) buf.style.width=(video.buffered.end(video.buffered.length-1)/d*100)+'%' }catch(e){}
   };
   video.ontimeupdate=draw; video.onloadedmetadata=draw; video.onprogress=draw;
+
+  // 记住进度：下次接着看
+  const savedT = store.get('prog:'+v.id, 0);
+  video.addEventListener('loadedmetadata', ()=>{
+    const d = video.duration || v.sec || 0;
+    if(savedT > 3 && savedT < d - 3){
+      video.currentTime = savedT;
+      toast('接着上次 '+fmtT(savedT)+' 继续');
+    }
+  });
+  let sSave = 0;
+  video.addEventListener('timeupdate', ()=>{
+    if(Math.abs(video.currentTime - sSave) > 5 && video.currentTime > 2){
+      sSave = video.currentTime; store.set('prog:'+v.id, sSave);
+    }
+  });
+  video.addEventListener('pause', ()=>{ if(video.currentTime>2) store.set('prog:'+v.id, video.currentTime) });
+  video.addEventListener('ended', ()=>{ store.set('prog:'+v.id, 0) });
 
   // 进度拖动
   let drag=false;
@@ -851,8 +881,8 @@ function initPlayer(v, dms){
 
   // 倍速
   const spd=$('#spd'), rates=[1,1.25,1.5,2,0.75]; let ri=0;
-  spd.onclick=()=>{ ri=(ri+1)%rates.length; video.playbackRate=rates[ri]; spd.textContent=rates[ri].toFixed(2).replace(/0$/,'')+'x'; };
-  spd.textContent='1.0x';
+  spd.onclick=()=>{ ri=(ri+1)%rates.length; video.playbackRate=rates[ri]; spd.textContent=rates[ri]+'x'; };
+  spd.textContent='1x';
 
   // 音量
   const vol=$('#vol'), mute=$('#mute');
@@ -863,7 +893,7 @@ function initPlayer(v, dms){
   const fs=$('#fs');
   const full=()=>{ if(document.fullscreenElement) document.exitFullscreen(); else pl.requestFullscreen&&pl.requestFullscreen(); };
   fs.onclick=full;
-  video.ondblclick=full;
+  video.ondblclick=()=>{ clearTimeout(ct); full() };
 
   // 控制条自动隐藏
   let hideT=null;
@@ -878,15 +908,22 @@ function initPlayer(v, dms){
     const t=e.target.tagName; if(t==='INPUT'||t==='TEXTAREA') return;
     if(e.code==='Space'){ e.preventDefault(); toggle() }
     if(e.key==='f'||e.key==='F') full();
+    if(e.key==='ArrowRight'){ e.preventDefault(); if(video.duration) video.currentTime=Math.min(video.duration, video.currentTime+5) }
+    if(e.key==='ArrowLeft'){ e.preventDefault(); video.currentTime=Math.max(0, video.currentTime-5) }
+    if(e.key==='ArrowUp'){ e.preventDefault(); video.volume=Math.min(1, +(video.volume+0.1).toFixed(2)); vol.value=video.volume }
+    if(e.key==='ArrowDown'){ e.preventDefault(); video.volume=Math.max(0, +(video.volume-0.1).toFixed(2)); vol.value=video.volume }
+    if(e.key==='m'||e.key==='M'){ mute.onclick() }
   };
 
   /* ---- 弹幕 ---- */
   const layer=$('#dml');
-  let dmOn=true, speed=140, opacity=1, area=0.7;
+  const dcfg = Object.assign({opacity:1, speed:140, area:0.7}, store.get('dmset', {}));
+  let dmOn=true, speed=dcfg.speed, opacity=dcfg.opacity, area=dcfg.area;
+  layer.style.opacity = opacity;
   const state={nodes:new Map(), lanes:[], laneH:34};
   const W=()=>layer.clientWidth||800;
   const maxLanes=()=>Math.max(2,Math.min(10,Math.floor((layer.clientHeight*area)/state.laneH)));
-  const clear=()=>{ layer.innerHTML=''; state.nodes.clear(); state.lanes=[]; };
+  const clear=()=>{ layer.innerHTML=''; state.nodes.clear(); state.lanes=[]; dms.forEach(it=>{it._x=0}) };
   video.addEventListener('seeking',clear);
   video.addEventListener('emptied',clear);
 
@@ -915,7 +952,7 @@ function initPlayer(v, dms){
         if(t>=it.t && t<it.t+0.6){ it._x=1; spawn(it) }
       }
       state.nodes.forEach((el,it)=>{
-        const x=W()-(t-it.t)*speed;
+        const x=W()-18-(t-it.t)*speed;
         if(x<-el.offsetWidth-30 || x>W()+10){ el.style.opacity=0 } else { el.style.opacity=1; el.style.transform=`translateX(${x}px)` }
       });
     }
@@ -932,9 +969,13 @@ function initPlayer(v, dms){
   if(window._panelCloser) document.removeEventListener('click',window._panelCloser);
   window._panelCloser=()=>panel.classList.remove('on');
   document.addEventListener('click',window._panelCloser);
-  $('#opr').oninput=e=>{ opacity=+e.target.value/100; layer.style.opacity=opacity; $('#opv').textContent=e.target.value+'%' };
-  $('#spr').oninput=e=>{ speed=+e.target.value };
-  $$('#area button').forEach(b=>b.onclick=()=>{ $$('#area button').forEach(x=>x.classList.remove('on')); b.classList.add('on'); area=+b.dataset.a; const n=maxLanes(); state.lanes=state.lanes.slice(0,n) });
+  const saveDm = ()=>store.set('dmset', {opacity, speed, area});
+  $('#opr').oninput=e=>{ opacity=+e.target.value/100; layer.style.opacity=opacity; $('#opv').textContent=e.target.value+'%'; saveDm() };
+  $('#spr').oninput=e=>{ speed=+e.target.value; saveDm() };
+  $$('#area button').forEach(b=>b.onclick=()=>{ $$('#area button').forEach(x=>x.classList.remove('on')); b.classList.add('on'); area=+b.dataset.a; const n=maxLanes(); state.lanes=state.lanes.slice(0,n); saveDm() });
+  $('#opr').value=Math.round(opacity*100); $('#opv').textContent=Math.round(opacity*100)+'%';
+  $('#spr').value=speed;
+  $$('#area button').forEach(b=>b.classList.toggle('on', +b.dataset.a===area));
 
   // 发送
   let curColor='#ffffff';
@@ -944,12 +985,17 @@ function initPlayer(v, dms){
     const txt=input.value.trim(); if(!txt) return;
     if(needLogin('登录后才能发弹幕')) return;
     if(!dmOn){ dmOn=true; sw.classList.add('on'); layer.classList.remove('off') }
-    const item={t:video.currentTime+0.05, t2:txt, color:curColor, mine:1};
+    const at = video.currentTime - 1.6;
+    const item={t:at, t2:txt, color:curColor, mine:1};
     dms.push(item);
-    const saved=store.get('dm:'+v.id, []); saved.push(item); store.set('dm:'+v.id,saved);
+    item._x = 1; spawn(item);
+    const saved=store.get('dm:'+v.id, []);
+    saved.push({t:item.t, t2:item.t2, color:item.color, mine:1});
+    store.set('dm:'+v.id, saved);
     input.value=''; toast('弹幕发出去了');
   };
   sendBtn.onclick=send;
+  input.onfocus=()=>{ if(!meName()){ input.blur(); openAuth('login'); toast('登录后才能发弹幕') } };
   input.onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); send() } };
   input.oninput=()=>{ sendBtn.disabled=!input.value.trim() };
   sendBtn.disabled=true;
